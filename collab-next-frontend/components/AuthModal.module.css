@@ -1,0 +1,144 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 19, 34, 0.78);
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+}
+
+.modal {
+  width: min(520px, calc(100% - 2rem));
+  background: #111827;
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.36);
+  color: #e2e8f0;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.description {
+  margin: 0.5rem 0 0;
+  color: rgba(203, 213, 225, 0.72);
+  line-height: 1.6;
+}
+
+.closeButton {
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.75);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.googleButton {
+  width: 100%;
+  border: 1px solid rgba(203, 213, 225, 0.18);
+  border-radius: 0.95rem;
+  padding: 0.95rem 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 1rem;
+}
+
+.divider {
+  text-align: center;
+  margin: 1rem 0;
+  color: rgba(203, 213, 225, 0.6);
+  font-size: 0.85rem;
+}
+
+.fieldLabel {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: rgba(203, 213, 225, 0.75);
+  font-size: 0.95rem;
+}
+
+.input {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 0.95rem;
+  border: 1px solid rgba(203, 213, 225, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #e2e8f0;
+  outline: none;
+  margin-bottom: 1rem;
+}
+
+.input::placeholder {
+  color: rgba(203, 213, 225, 0.5);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.submitButton {
+  width: 100%;
+  border: none;
+  border-radius: 0.95rem;
+  background: #2563eb;
+  color: #ffffff;
+  padding: 0.95rem 1.35rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.switchArea {
+  margin-top: 1rem;
+  text-align: center;
+  color: rgba(203, 213, 225, 0.72);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.switchLink {
+  border: none;
+  background: transparent;
+  color: #60a5fa;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.formMessage {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 0.75rem;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  border: 1px solid transparent;
+}
+
+.error {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+}
+
+.success {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+  color: #86efac;
+}

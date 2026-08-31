@@ -1,0 +1,21 @@
+# Environment files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Node / Next.js
+node_modules/
+.next/
+**/node_modules/
+**/.next/
+
+# Editor settings
+.vscode/
+**/.vscode/
+
+# Build output
+build/
+dist/
+**/build/
+**/dist/

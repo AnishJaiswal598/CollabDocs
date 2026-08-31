@@ -1,0 +1,217 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  background: #0d1117;
+  color: #c9d1d9;
+}
+
+html,
+body,
+#__next {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at top, rgba(56, 189, 248, 0.08), transparent 28%),
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(59, 130, 246, 0.12),
+      transparent 18%
+    ),
+    #0d1117;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+div {
+  box-sizing: border-box;
+}
+
+.view-toggle.active {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(59, 130, 246, 0.4);
+  color: #ffffff;
+}
+
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.doc-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.08);
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.doc-card.create-card {
+  cursor: pointer;
+  border-style: dashed;
+  color: #60a5fa;
+}
+
+.doc-card.create-card:hover {
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.doc-card-icon {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  background: rgba(59, 130, 246, 0.12);
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+
+.doc-card-icon.small {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.doc-card-badge {
+  position: absolute;
+  right: 1.5rem;
+  top: 1.5rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+}
+
+.doc-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  margin-bottom: 0.45rem;
+}
+
+.doc-card p {
+  color: rgba(203, 213, 225, 0.7);
+  margin: 0 0 1.2rem;
+  line-height: 1.6;
+}
+
+.doc-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.doc-meta {
+  color: rgba(203, 213, 225, 0.7);
+  font-size: 0.95rem;
+}
+
+.avatar-stack {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c9d1d9;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.docs-list {
+  width: 100%;
+  border: 1px solid rgba(203, 213, 225, 0.08);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.doc-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) repeat(2, minmax(100px, 1fr));
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(203, 213, 225, 0.06);
+}
+
+.doc-row:last-child {
+  border-bottom: none;
+}
+
+.doc-row-header {
+  color: rgba(203, 213, 225, 0.65);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.doc-row.create-row {
+  cursor: pointer;
+  background: rgba(59, 130, 246, 0.06);
+}
+
+.row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.row-title strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.doc-label {
+  color: rgba(203, 213, 225, 0.65);
+  font-size: 0.92rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c9d1d9;
+  font-size: 0.82rem;
+}

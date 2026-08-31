@@ -1,0 +1,45 @@
+.heroCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(203, 213, 225, 0.1);
+  border-radius: 1.5rem;
+  padding: 2.5rem;
+  text-align: center;
+}
+
+.iconBox {
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1.5rem;
+  border-radius: 1.25rem;
+  display: grid;
+  place-items: center;
+  background: rgba(59, 130, 246, 0.14);
+  color: #60a5fa;
+  font-size: 1.65rem;
+}
+
+.heroCard h2 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.75rem, 2.2vw, 2.4rem);
+}
+
+.heroCard p {
+  margin-bottom: 1.75rem;
+  color: rgba(203, 213, 225, 0.78);
+  line-height: 1.7;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: center;
+}
+
+.primaryButton {
+  border-radius: 999px;
+  font-weight: 600;
+  border: none;
+  padding: 0.95rem 1.5rem;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}

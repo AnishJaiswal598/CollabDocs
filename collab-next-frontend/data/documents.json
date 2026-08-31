@@ -1,0 +1,26 @@
+[
+  {
+    "id": "alpha-1",
+    "title": "Project Alpha Specs",
+    "subtitle": "Last edited 2 hours ago",
+    "lastEdited": "2 hours ago",
+    "privacy": "Shared",
+    "avatars": ["JS", "AM"]
+  },
+  {
+    "id": "sync-2",
+    "title": "Weekly Sync Notes",
+    "subtitle": "Last edited yesterday",
+    "lastEdited": "Yesterday",
+    "privacy": "Private",
+    "avatars": ["LL"]
+  },
+  {
+    "id": "q3-3",
+    "title": "Q3 Planning",
+    "subtitle": "Last edited 3 days ago",
+    "lastEdited": "3 days ago",
+    "privacy": "Shared",
+    "avatars": ["JS", "AM", "CR"]
+  }
+]
