@@ -4,7 +4,7 @@ info:
   version: "1.0.0"
   description: API documentation for the CollabDocs backend (auth, docs, realtime rooms)
 servers:
-  - url: http://localhost:8080
+  - url: /
 paths:
   /auth/register:
     post:

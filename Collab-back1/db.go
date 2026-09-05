@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"collabDocs/ent"
 
@@ -18,15 +19,40 @@ import (
 var entClient *ent.Client
 
 func loadEnv() {
-    if err := godotenv.Load(); err != nil {
-        fmt.Println("warning: .env not loaded:", err)
-    } else {
-        fmt.Println(".env loaded from working directory")
+    candidates := []string{".env"}
+
+    if wd, err := os.Getwd(); err == nil {
+        candidates = append(candidates, filepath.Join(wd, ".env"))
+        for parent := filepath.Dir(wd); parent != wd && parent != "" && parent != "."; parent = filepath.Dir(parent) {
+            candidates = append(candidates, filepath.Join(parent, ".env"))
+            wd = parent
+        }
     }
+
+    seen := map[string]bool{}
+    for _, candidate := range candidates {
+        if seen[candidate] {
+            continue
+        }
+        seen[candidate] = true
+
+        if _, err := os.Stat(candidate); err != nil {
+            continue
+        }
+
+        if err := godotenv.Load(candidate); err != nil {
+            fmt.Printf("warning: failed to load .env from %s: %v\n", candidate, err)
+            continue
+        }
+
+        fmt.Printf(".env loaded from %s\n", candidate)
+        return
+    }
+
 }
 
 func openDB(ctx context.Context) (*ent.Client, error) {
-    // Ensure .env is loaded from the current working directory
+    // Ensure .env is loaded from the current working directory or its parents.
     loadEnv()
 
     // Print current working directory and whether DATABASE_URL is present (masked)

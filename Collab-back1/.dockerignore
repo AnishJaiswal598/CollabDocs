@@ -1,0 +1,25 @@
+.git
+.gitignore
+.github
+.vscode
+.idea
+.env
+.env.*
+*.log
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Build/test artifacts
+bin/
+out/
+dist/
+tmp/
+coverage.out
+
+# Local editor / OS files
+*.iml
+
+# Keep source code; ignore only non-essential files
