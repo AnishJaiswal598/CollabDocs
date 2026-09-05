@@ -1,6 +1,10 @@
-﻿import { useEffect, useRef, useState } from "react";
-import styles from "./LocalEditor.module.css";
+import { useEffect, useRef, useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Underline from "@tiptap/extension-underline";
+import Collaboration from "@tiptap/extension-collaboration";
 import * as Y from "yjs";
+import styles from "./LocalEditor.module.css";
 import { base64ToUint8Array, uint8ArrayToBase64 } from "../lib/base64";
 
 type LocalEditorProps = {
@@ -8,118 +12,114 @@ type LocalEditorProps = {
 };
 
 export default function LocalEditor({ docId }: LocalEditorProps) {
-  const docRef = useRef<Y.Doc | null>(null);
-  const textRef = useRef<Y.Text | null>(null);
-  const [content, setContent] = useState("");
+  const [ydoc] = useState(() => new Y.Doc());
+  const socketRef = useRef<WebSocket | null>(null);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({
+        undoRedo: false,
+      }),
+      Underline,
+      Collaboration.configure({
+        document: ydoc,
+        field: "default",
+      }),
+    ],
+    editorProps: {
+      attributes: {
+        class: styles.editorArea,
+        "data-placeholder": "Start writing...",
+        "aria-label": "Document editor",
+      },
+    },
+  });
 
   useEffect(() => {
-    const doc = new Y.Doc();
-    const text = doc.getText("content");
-    docRef.current = doc;
-    textRef.current = text;
-
-    const syncFromYText = () => {
-      setContent(text.toString());
-    };
-
-    text.observe(syncFromYText);
-    syncFromYText();
-
-    return () => {
-      text.unobserve(syncFromYText);
-      doc.destroy();
-      docRef.current = null;
-      textRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const WS_BASE = (
-      process.env.NEXT_PUBLIC_WS_BASE ||
-      `${process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080"}`
-    ).replace(/^http/, "ws");
-    const socket = new WebSocket(`${WS_BASE}/ws?doc=${docId}`);
-    const doc = docRef.current;
-
     const handleDocUpdate = (update: Uint8Array, origin: unknown) => {
       if (origin === "remote-origin") return;
-      const encoded = uint8ArrayToBase64(update);
-      if (socket.readyState === WebSocket.OPEN) {
-        socket.send(encoded);
+
+      const socket = socketRef.current;
+      if (socket?.readyState === WebSocket.OPEN) {
+        socket.send(uint8ArrayToBase64(update));
       }
     };
 
-    if (doc) {
-      doc.on("update", handleDocUpdate);
-    }
+    ydoc.on("update", handleDocUpdate);
+    return () => {
+      ydoc.off("update", handleDocUpdate);
+      ydoc.destroy();
+    };
+  }, [ydoc]);
 
+  useEffect(() => {
+    const wsBase = (
+      process.env.NEXT_PUBLIC_WS_BASE ||
+      `${process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080"}`
+    ).replace(/^http/, "ws");
+    const socket = new WebSocket(`${wsBase}/ws?doc=${docId}`);
+    socketRef.current = socket;
+
+    socket.onclose = () => {
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
+    };
     socket.onmessage = (event) => {
-      const doc = docRef.current;
-      if (!doc) return;
       try {
-        const decoded = base64ToUint8Array(event.data as string);
-        Y.applyUpdate(doc, decoded, "remote-origin");
+        Y.applyUpdate(ydoc, base64ToUint8Array(event.data as string), "remote-origin");
       } catch (error) {
         console.error("[ws] applyUpdate failed:", error);
       }
     };
 
     return () => {
-      if (doc) {
-        doc.off("update", handleDocUpdate);
-      }
       socket.close();
+      if (socketRef.current === socket) {
+        socketRef.current = null;
+      }
     };
-  }, [docId]);
-
-  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const text = textRef.current;
-    if (!text) return;
-
-    const nextValue = event.target.value;
-    const currentValue = text.toString();
-
-    if (currentValue === nextValue) {
-      return;
-    }
-
-    let start = 0;
-    const maxPrefix = Math.min(currentValue.length, nextValue.length);
-    while (start < maxPrefix && currentValue[start] === nextValue[start]) {
-      start += 1;
-    }
-
-    let currentEnd = currentValue.length;
-    let nextEnd = nextValue.length;
-    while (
-      currentEnd > start &&
-      nextEnd > start &&
-      currentValue[currentEnd - 1] === nextValue[nextEnd - 1]
-    ) {
-      currentEnd -= 1;
-      nextEnd -= 1;
-    }
-
-    const removedLength = currentEnd - start;
-    const insertedText = nextValue.slice(start, nextEnd);
-
-    if (removedLength > 0) {
-      text.delete(start, removedLength);
-    }
-
-    if (insertedText.length > 0) {
-      text.insert(start, insertedText);
-    }
-  };
+  }, [docId, ydoc]);
 
   return (
     <div className={styles.editorWrap}>
-      <textarea
-        className={styles.editorArea}
-        value={content}
-        onChange={handleChange}
-        placeholder="Start writing…"
-      />
+      <div className={styles.toolbar} role="toolbar" aria-label="Text formatting">
+        <button
+          type="button"
+          className={`${styles.toolbarButton} ${
+            editor?.isActive("bold") ? styles.active : ""
+          }`}
+          onClick={() => editor?.chain().focus().toggleBold().run()}
+          aria-label="Bold"
+          aria-pressed={editor?.isActive("bold") ?? false}
+        >
+          <strong>B</strong>
+        </button>
+        <button
+          type="button"
+          className={`${styles.toolbarButton} ${
+            editor?.isActive("italic") ? styles.active : ""
+          }`}
+          onClick={() => editor?.chain().focus().toggleItalic().run()}
+          aria-label="Italic"
+          aria-pressed={editor?.isActive("italic") ?? false}
+        >
+          <em>I</em>
+        </button>
+        <button
+          type="button"
+          className={`${styles.toolbarButton} ${
+            editor?.isActive("underline") ? styles.active : ""
+          }`}
+          onClick={() => editor?.chain().focus().toggleUnderline().run()}
+          aria-label="Underline"
+          aria-pressed={editor?.isActive("underline") ?? false}
+        >
+          <u>U</u>
+        </button>
+      </div>
+      <EditorContent editor={editor} />
     </div>
   );
 }
