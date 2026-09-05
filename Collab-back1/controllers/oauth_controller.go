@@ -262,16 +262,16 @@ func GoogleAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 		u, err = models.EntClient.User.Query().Where(user.EmailEQ(ti.Email)).Only(ctx)
 		if err == nil {
 			u, err = models.EntClient.User.UpdateOneID(u.ID).
-			SetGoogleSubject(ti.Sub).
-			SetProvider("google").
-			Save(ctx)
+				SetGoogleSubject(ti.Sub).
+				SetProvider("google").
+				Save(ctx)
 			if err != nil {
 				fmt.Printf("failed to link google account: %v\n", err)
 				returnTo := frontend + "/login"
 				if st, err := parseStateFromCookie(r); err == nil {
-				if rt := st["returnTo"]; rt != "" {
-					returnTo = frontend + rt
-				}
+					if rt := st["returnTo"]; rt != "" {
+						returnTo = frontend + rt
+					}
 				}
 				http.Redirect(w, r, frontend+"/auth/failure?source=google&reason=server_error&returnTo="+url.QueryEscape(returnTo), http.StatusFound)
 				return
@@ -281,9 +281,9 @@ func GoogleAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 				fmt.Printf("failed to query user by email: %v\n", err)
 				returnTo := frontend + "/login"
 				if st, err := parseStateFromCookie(r); err == nil {
-				if rt := st["returnTo"]; rt != "" {
-					returnTo = frontend + rt
-				}
+					if rt := st["returnTo"]; rt != "" {
+						returnTo = frontend + rt
+					}
 				}
 				http.Redirect(w, r, frontend+"/auth/failure?source=google&reason=server_error&returnTo="+url.QueryEscape(returnTo), http.StatusFound)
 				return
@@ -297,21 +297,21 @@ func GoogleAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 				Save(ctx)
 			if err != nil {
 				if ent.IsConstraintError(err) {
+					returnTo := frontend + "/login"
+					if st, err := parseStateFromCookie(r); err == nil {
+						if rt := st["returnTo"]; rt != "" {
+							returnTo = frontend + rt
+						}
+					}
+					http.Redirect(w, r, frontend+"/auth/failure?source=google&reason=email_exists&returnTo="+url.QueryEscape(returnTo), http.StatusFound)
+					return
+				}
+				fmt.Printf("failed to create user: %v\n", err)
 				returnTo := frontend + "/login"
 				if st, err := parseStateFromCookie(r); err == nil {
 					if rt := st["returnTo"]; rt != "" {
 						returnTo = frontend + rt
 					}
-				}
-				http.Redirect(w, r, frontend+"/auth/failure?source=google&reason=email_exists&returnTo="+url.QueryEscape(returnTo), http.StatusFound)
-				return
-				}
-				fmt.Printf("failed to create user: %v\n", err)
-				returnTo := frontend + "/login"
-				if st, err := parseStateFromCookie(r); err == nil {
-				if rt := st["returnTo"]; rt != "" {
-					returnTo = frontend + rt
-				}
 				}
 				http.Redirect(w, r, frontend+"/auth/failure?source=google&reason=server_error&returnTo="+url.QueryEscape(returnTo), http.StatusFound)
 				return
@@ -389,9 +389,8 @@ func validateRefreshCookieValue(tokenStr string) (*jwtClaims, error) {
 }
 
 func AuthUserHandler(w http.ResponseWriter, r *http.Request) {
-	frontend := getEnv("FRONTEND_URL")
 	// CORS for cross-origin fetches
-	if origin := r.Header.Get("Origin"); origin != "" && origin == frontend {
+	if origin := r.Header.Get("Origin"); IsAllowedOrigin(origin) {
 		w.Header().Set("Access-Control-Allow-Origin", origin)
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
 	}
@@ -416,19 +415,19 @@ func AuthUserHandler(w http.ResponseWriter, r *http.Request) {
 			tokenStr := parts[1]
 			// jwtSecret() is defined in auth_local_controller.go and returns JWT_SECRET used for access tokens
 			if secret, err := jwtSecret(); err == nil {
-			    accessClaims := &jwtClaims{}
-			    tkn, err := jwt.ParseWithClaims(tokenStr, accessClaims, func(token *jwt.Token) (interface{}, error) {
-			        if token.Method != jwt.SigningMethodHS256 {
-			            return nil, fmt.Errorf("unexpected signing method")
-			        }
-			        return []byte(secret), nil
-			    })
-			    if err == nil && tkn.Valid && accessClaims.TokenType == "access" && accessClaims.Subject != "" {
-			        if u, err := models.EntClient.User.Get(context.Background(), accessClaims.Subject); err == nil {
-			            writeJSON(w, http.StatusOK, map[string]interface{}{"user": map[string]interface{}{"id": u.ID, "email": u.Email, "name": u.Name}})
-			            return
-			        }
-			    }
+				accessClaims := &jwtClaims{}
+				tkn, err := jwt.ParseWithClaims(tokenStr, accessClaims, func(token *jwt.Token) (interface{}, error) {
+					if token.Method != jwt.SigningMethodHS256 {
+						return nil, fmt.Errorf("unexpected signing method")
+					}
+					return []byte(secret), nil
+				})
+				if err == nil && tkn.Valid && accessClaims.TokenType == "access" && accessClaims.Subject != "" {
+					if u, err := models.EntClient.User.Get(context.Background(), accessClaims.Subject); err == nil {
+						writeJSON(w, http.StatusOK, map[string]interface{}{"user": map[string]interface{}{"id": u.ID, "email": u.Email, "name": u.Name}})
+						return
+					}
+				}
 			}
 		}
 	}
@@ -462,7 +461,7 @@ func AuthUserHandler(w http.ResponseWriter, r *http.Request) {
 
 func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	frontend := getEnv("FRONTEND_URL")
-	if origin := r.Header.Get("Origin"); origin != "" && origin == frontend {
+	if origin := r.Header.Get("Origin"); IsAllowedOrigin(origin) {
 		w.Header().Set("Access-Control-Allow-Origin", origin)
 		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		// Allow the client to read our custom headers so it can clear stored bearer tokens

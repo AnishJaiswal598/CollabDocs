@@ -11,7 +11,11 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-var upgrader = websocket.Upgrader{CheckOrigin: func(r *http.Request) bool { return true }}
+var upgrader = websocket.Upgrader{
+	CheckOrigin: func(r *http.Request) bool {
+		return IsAllowedOrigin(r.Header.Get("Origin"))
+	},
+}
 
 // WSHandler returns an http.HandlerFunc that serves websocket connections bound to the hub.
 func (h *Hub) WSHandler() http.HandlerFunc {
