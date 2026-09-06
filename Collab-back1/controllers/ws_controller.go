@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
@@ -49,7 +50,15 @@ func (h *Hub) WSHandler() http.HandlerFunc {
 			room = h.createRoom(docID)
 		}
 
-		history := room.addClientAndGetHistory(c)
+		history, firstClient := room.addClientAndGetHistory(c)
+		if firstClient {
+			if err := h.subscribeRoom(context.Background(), docID); err != nil {
+				room.removeClient(id)
+				conn.Close()
+				http.Error(w, "failed to subscribe to document updates", http.StatusServiceUnavailable)
+				return
+			}
+		}
 
 		for _, msg := range history {
 			if err := conn.WriteMessage(websocket.TextMessage, msg); err != nil {

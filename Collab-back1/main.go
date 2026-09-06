@@ -55,7 +55,12 @@ func main() {
 	models.SetClient(db)
 
 	// create and expose hub to controllers
-	hub := controllers.NewHub()
+	hub, err := controllers.NewHub(ctx)
+	if err != nil {
+		fmt.Println("Error connecting to Redis:", err)
+		os.Exit(1)
+	}
+	defer hub.Close()
 	controllers.SetGlobalHub(hub)
 
 	// register controller routes
