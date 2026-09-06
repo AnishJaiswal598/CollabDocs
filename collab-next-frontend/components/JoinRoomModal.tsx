@@ -62,7 +62,13 @@ export default function JoinRoomModal({ onClose, onJoin }: JoinRoomModalProps) {
         />
 
         {error ? (
-          <p style={{ color: "#fca5a5", marginTop: "-0.75rem", marginBottom: "1rem" }}>
+          <p
+            style={{
+              color: "#fca5a5",
+              marginTop: "-0.75rem",
+              marginBottom: "1rem",
+            }}
+          >
             {error}
           </p>
         ) : null}
@@ -75,7 +81,11 @@ export default function JoinRoomModal({ onClose, onJoin }: JoinRoomModalProps) {
           >
             Cancel
           </button>
-          <button type="button" className={styles.joinButton} onClick={handleJoin}>
+          <button
+            type="button"
+            className={styles.joinButton}
+            onClick={handleJoin}
+          >
             Join →
           </button>
         </div>

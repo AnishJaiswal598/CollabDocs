@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import styles from "../components/AuthModal.module.css";
 import { useAuth } from "../src/context/AuthContext";
+import { API_BASE } from "../src/lib/config";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -63,7 +64,7 @@ export default function LoginPage() {
             type="button"
             className={styles.googleButton}
             onClick={() =>
-              (window.location.href = `${process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080"}/auth/google?returnTo=/`)
+              (window.location.href = `${API_BASE}/auth/google?returnTo=/`)
             }
           >
             Continue with Google

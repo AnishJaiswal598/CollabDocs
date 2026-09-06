@@ -16,6 +16,7 @@ import TableRow from "@tiptap/extension-table-row";
 import * as Y from "yjs";
 import styles from "./LocalEditor.module.css";
 import { base64ToUint8Array, uint8ArrayToBase64 } from "../lib/base64";
+import { WS_BASE } from "../src/lib/config";
 
 type LocalEditorProps = {
   docId: string;
@@ -72,11 +73,7 @@ export default function LocalEditor({ docId }: LocalEditorProps) {
   }, [ydoc]);
 
   useEffect(() => {
-    const wsBase = (
-      process.env.NEXT_PUBLIC_WS_BASE ||
-      `${process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8080"}`
-    ).replace(/^http/, "ws");
-    const socket = new WebSocket(`${wsBase}/ws?doc=${docId}`);
+    const socket = new WebSocket(`${WS_BASE.replace(/\/$/, "")}/ws?doc=${docId}`);
     socketRef.current = socket;
 
     socket.onclose = () => {
