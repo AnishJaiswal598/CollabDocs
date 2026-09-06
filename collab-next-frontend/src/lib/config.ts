@@ -1,13 +1,12 @@
-function requiredPublicEnv(name: "NEXT_PUBLIC_API_BASE" | "NEXT_PUBLIC_WS_BASE"): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    throw new Error(`${name} must be configured before building the frontend`);
-  }
-  return value;
+const apiBase = process.env.NEXT_PUBLIC_API_BASE?.trim();
+const wsBase = process.env.NEXT_PUBLIC_WS_BASE?.trim();
+
+if (!apiBase || !wsBase) {
+  throw new Error("Frontend API configuration is missing");
 }
 
-export const API_BASE = requiredPublicEnv("NEXT_PUBLIC_API_BASE");
-export const WS_BASE = requiredPublicEnv("NEXT_PUBLIC_WS_BASE");
+export const API_BASE = apiBase;
+export const WS_BASE = wsBase;
 
 export function apiUrl(path: string): string {
   if (!path) return path;
